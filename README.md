@@ -1,6 +1,15 @@
-# GHS - Gestion des Heures Supplémentaires
+# GHS - Gestion des Heures Supplémentaires v2.0
 
-API FastAPI complète pour la gestion des heures supplémentaires avec authentification JWT et base de données MySQL.
+API FastAPI avancée pour la gestion des heures supplémentaires avec authentification JWT, validation métier et middlewares personnalisés.
+
+## ✨ Nouvelles Fonctionnalités v2.0
+
+- 🔐 **Authentification JWT complète** avec gestion des rôles
+- ✅ **Validateurs métier** pour les données critiques
+- 🛡️ **Middlewares personnalisés** pour la gestion d'erreurs et logging
+- 🧪 **Tests unitaires** avec pytest
+- 📊 **Logging structuré** et monitoring
+- 🌐 **Configuration CORS** avancée
 
 ## 🚀 Installation et Configuration
 
@@ -9,143 +18,160 @@ API FastAPI complète pour la gestion des heures supplémentaires avec authentif
 - MySQL 8.0+
 - pip ou poetry
 
-### Installation
+### Installation Rapide
 
-1. **Cloner le projet et installer les dépendances**
+1. **Cloner et installer**
 ```bash
 cd backend
 pip install -r requirements.txt
 ```
 
-2. **Configuration de la base de données**
+2. **Configuration**
 ```bash
-# Créer la base de données MySQL
+cp .env.example .env
+# Éditer .env avec vos paramètres MySQL
+```
+
+3. **Initialiser la base de données**
+```bash
+# Créer la base MySQL
 mysql -u root -p
 CREATE DATABASE ghs;
 USE ghs;
 SOURCE ../ghs.sql;
+
+# Initialiser avec des données de test
+python init_db.py
 ```
 
-3. **Configuration des variables d'environnement**
+4. **Démarrer l'API**
 ```bash
-cp .env.example .env
-# Éditer le fichier .env avec vos paramètres
-```
-
-4. **Démarrer l'application**
-```bash
-python run.py
-# ou
 python start_api.py
-# ou
-uvicorn main:app --reload
+```
+
+## 📚 Structure du Projet v2.0
+
+```
+backend/
+├── models/                  # Modèles SQLModel
+│   ├── __init__.py
+│   ├── service.py          # Services
+│   ├── employee.py         # Employés  
+│   ├── account.py          # Comptes utilisateurs
+│   ├── request.py          # Demandes d'heures sup
+│   ├── delegation.py       # Délégations
+│   └── workflow.py         # Workflows
+├── auth.py                 # 🔐 Authentification JWT
+├── middleware.py           # 🛡️ Middlewares personnalisés
+├── validators.py           # ✅ Validateurs métier
+├── database.py             # Gestion BDD
+├── main.py                 # Application FastAPI
+├── start_api.py            # 🚀 Script de démarrage avancé
+├── init_db.py              # 🔧 Initialisation BDD
+├── test_*.py               # 🧪 Tests unitaires et intégration
+├── requirements.txt        # Dépendances
+└── .env                    # Variables d'environnement
 ```
 
 ## 🔐 Authentification
 
-L'API utilise l'authentification JWT. Pour accéder aux endpoints protégés :
-
-1. **Créer un compte administrateur** (via l'endpoint `/accounts`)
-2. **Se connecter** via `/auth/login` pour obtenir un token
-3. **Utiliser le token** dans l'header `Authorization: Bearer <token>`
-
-### Exemple de connexion
-```bash
-curl -X POST "http://localhost:8000/auth/login" \
-     -H "Content-Type: application/x-www-form-urlencoded" \
-     -d "username=admin&password=motdepasse"
+### Comptes de Test (après init_db.py)
+```
+admin / admin123        (Administrator)
+supervisor / super123   (Supervisor)  
+user / user123         (Validator)
 ```
 
-## 📚 Structure du Projet
-
-```
-backend/
-├── models/              # Modèles SQLModel
-│   ├── __init__.py
-│   ├── service.py       # Services
-│   ├── employee.py      # Employés
-│   ├── account.py       # Comptes utilisateurs
-│   ├── request.py       # Demandes d'heures sup
-│   ├── delegation.py    # Délégations
-│   └── workflow.py      # Workflows
-├── auth.py              # Authentification JWT
-├── middleware.py        # Middlewares personnalisés
-├── validators.py        # Validateurs métier
-├── database.py          # Gestion BDD
-├── main.py              # Application FastAPI
-├── run.py               # Script de démarrage
-├── start_api.py         # Script de démarrage dev
-├── test_api.py          # Tests simples
-├── test_complete.py     # Tests complets
-├── test_connection.py   # Test de connexion BDD
-├── requirements.txt     # Dépendances
-└── .env.example         # Variables d'environnement
-```
-
-## 🔗 Endpoints API
-
-### Authentification
-- `POST /auth/login` - Connexion utilisateur
+### Endpoints d'Authentification
+- `POST /auth/login` - Connexion avec token JWT
 - `GET /auth/me` - Informations utilisateur connecté
 
-### Services
-- `GET /services` - Liste tous les services
-- `GET /services/{id}` - Récupère un service
-- `POST /services` - Crée un service 🔒
-- `PUT /services/{id}` - Met à jour un service 🔒
-- `DELETE /services/{id}` - Supprime un service 🔒
+### Utilisation
+```bash
+# 1. Se connecter
+curl -X POST "http://localhost:8000/auth/login" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=admin&password=admin123"
 
-### Employés
-- `GET /employees` - Liste tous les employés
-- `GET /employees/{id}` - Récupère un employé
-- `POST /employees` - Crée un employé 🔒
-- `PUT /employees/{id}` - Met à jour un employé 🔒
-- `DELETE /employees/{id}` - Supprime un employé 🔒
+# 2. Utiliser le token
+curl -X GET "http://localhost:8000/services" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
 
-### Comptes
-- `GET /accounts` - Liste tous les comptes 🔒
-- `GET /accounts/{id}` - Récupère un compte 🔒
-- `POST /accounts` - Crée un compte 🔒
+## 🔗 Endpoints API v2.0
 
-### Demandes
-- `GET /requests` - Liste toutes les demandes
-- `GET /requests/{id}` - Récupère une demande
-- `POST /requests` - Crée une demande 🔒
-- `PUT /requests/{id}` - Met à jour une demande 🔒
+### 🔐 Authentification
+- `POST /auth/login` - Connexion utilisateur
+- `GET /auth/me` - Profil utilisateur
 
-### Délégations
-- `GET /delegations` - Liste toutes les délégations 🔒
-- `POST /delegations` - Crée une délégation 🔒
+### 📋 Services (Protection par rôles)
+- `GET /services` - Liste (Public)
+- `GET /services/{id}` - Détail (Public)
+- `POST /services` - Création (Admin/Supervisor)
+- `PUT /services/{id}` - Modification (Admin/Supervisor)
+- `DELETE /services/{id}` - Suppression (Admin uniquement)
 
-### Workflows
-- `GET /workflows` - Liste tous les workflows 🔒
-- `POST /workflows` - Crée un workflow 🔒
+### 👥 Employés (Protection par rôles)
+- `GET /employees` - Liste (Public)
+- `GET /employees/{id}` - Détail (Public)
+- `POST /employees` - Création (Admin/Supervisor)
+- `PUT /employees/{id}` - Modification (Admin/Supervisor)
+- `DELETE /employees/{id}` - Suppression (Admin uniquement)
 
-### Santé
-- `GET /health` - Vérification de l'état de l'API
+### 🔑 Comptes (Admin uniquement)
+- `GET /accounts` - Liste tous les comptes
+- `GET /accounts/{id}` - Détail d'un compte
+- `POST /accounts` - Création de compte
 
-🔒 = Endpoint protégé (authentification requise)
+### 📝 Demandes (Authentification requise)
+- `GET /requests` - Liste des demandes
+- `GET /requests/{id}` - Détail d'une demande
+- `POST /requests` - Création (Utilisateur connecté)
+- `PUT /requests/{id}` - Modification (Propriétaire ou Admin/Supervisor)
+
+### 🔄 Délégations & Workflows (Admin/Supervisor)
+- Gestion complète des délégations et workflows
+
+## ✅ Validations Métier
+
+### Validations Automatiques
+- **Heures de travail** : Maximum 12h par demande
+- **Dates** : Pas de demandes dans le passé
+- **Formats** : Codes services alphanumériques, numéros employés valides
+- **Cohérence** : Plages horaires et dates logiques
+
+### Exemples d'Erreurs
+```json
+{
+  "error": "Données invalides",
+  "detail": "La durée de travail ne peut pas excéder 12 heures"
+}
+```
 
 ## 🧪 Tests
 
+### Tests Unitaires
 ```bash
-# Tests simples
-python test_api.py
+# Tests des validateurs
+pytest test_validators.py -v
 
-# Tests complets avec authentification
-python test_complete.py
+# Tous les tests
+pytest -v
+```
 
-# Test de connexion à la base de données
-python test_connection.py
+### Tests d'Intégration
+```bash
+# Tests API complets (API doit être démarrée)
+python test_advanced_api.py
 ```
 
 ## 📖 Documentation API
 
-Une fois l'API démarrée, accédez à :
 - **Swagger UI** : http://localhost:8000/docs
 - **ReDoc** : http://localhost:8000/redoc
+- **Health Check** : http://localhost:8000/health
 
-## 🔧 Configuration
+## 🔧 Configuration Avancée
 
 ### Variables d'environnement (.env)
 ```env
@@ -153,7 +179,7 @@ Une fois l'API démarrée, accédez à :
 DB_USER=root
 DB_PASSWORD=your_password
 DB_HOST=localhost
-DB_PORT=3306
+DB_PORT=5080
 DB_NAME=ghs
 
 # Application
@@ -161,84 +187,77 @@ APP_HOST=0.0.0.0
 APP_PORT=8000
 DEBUG=True
 
-# Sécurité
+# JWT
 SECRET_KEY=your-super-secret-key-change-this-in-production
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 # CORS
-CORS_ORIGINS=http://localhost:3000,http://localhost:8080
+CORS_ORIGINS=["http://localhost:3000", "http://localhost:8080"]
 ```
 
-## 🔒 Sécurité
+## 🛡️ Sécurité
 
-### Profils utilisateur
-- **Validator** : Validation des demandes
-- **Supervisor** : Supervision et gestion
-- **Administrator** : Administration complète
-- **Coordinator** : Coordination des équipes
+- **JWT** avec expiration configurable
+- **Hachage bcrypt** des mots de passe
+- **Protection par rôles** sur les endpoints sensibles
+- **Validation** stricte des données d'entrée
+- **Gestion d'erreurs** sécurisée (pas de fuite d'informations)
 
-### Permissions
-- Création/modification des services : Supervisor, Administrator
-- Création/modification des employés : Supervisor, Administrator
-- Suppression : Administrator uniquement
-- Gestion des comptes : Administrator uniquement
+## 📊 Monitoring & Logging
 
-## 🏗️ Modèles de Données
+- **Logging automatique** de toutes les requêtes
+- **Gestion centralisée** des erreurs
+- **Métriques** de performance (temps de réponse)
+- **Health check** pour monitoring externe
 
-### Service
-- Gestion hiérarchique des services
-- Code unique et nom du service
-- Manager et description
+## 🏗️ Architecture
 
-### Employee
-- Informations personnelles
-- Rattachement à un service
-- Types de contrat (CDI, CDD, etc.)
+### Middlewares
+1. **ErrorHandlerMiddleware** - Gestion centralisée des erreurs
+2. **LoggingMiddleware** - Logging des requêtes/réponses
+3. **CORSMiddleware** - Configuration CORS
 
-### Account
-- Comptes utilisateurs liés aux employés
-- Profils (Validator, Supervisor, Administrator, Coordinator)
-- Gestion des tokens de réinitialisation
+### Sécurité par Couches
+1. **Authentification JWT** - Vérification des tokens
+2. **Autorisation par rôles** - Contrôle d'accès granulaire
+3. **Validation métier** - Règles de gestion strictes
+4. **Gestion d'erreurs** - Réponses sécurisées
 
-### Request
-- Demandes d'heures supplémentaires
-- Workflow de validation
-- Statuts multiples (pending, approved, etc.)
+## 🚀 Déploiement
 
-### Delegation
-- Délégation de pouvoirs entre employés
-- Périodes de validité
+### Développement
+```bash
+python start_api.py
+```
 
-### Workflow
-- Processus de validation des demandes
-- Assignation des validateurs
+### Production
+```bash
+# Avec Gunicorn
+pip install gunicorn
+gunicorn main:app -w 4 -k uvicorn.workers.UvicornWorker
 
-## ✨ Nouvelles Fonctionnalités
-
-### v2.0.0
-- ✅ **Authentification JWT complète**
-- ✅ **Système de permissions par profil**
-- ✅ **Validation des données métier**
-- ✅ **Gestion d'erreurs centralisée**
-- ✅ **Middleware de logging**
-- ✅ **Endpoints délégations et workflows**
-- ✅ **Tests complets avec authentification**
-- ✅ **Documentation améliorée**
-
-## 🚀 Prochaines Étapes
-
-1. **Interface utilisateur** - Frontend React/Vue.js
-2. **Notifications** - Système d'alertes email/SMS
-3. **Rapports** - Génération de statistiques et exports
-4. **API REST avancée** - Filtres, pagination, tri
-5. **Tests unitaires** - Couverture complète avec pytest
-6. **Déploiement** - Docker et CI/CD
+# Avec Docker (à créer)
+docker build -t ghs-api .
+docker run -p 8000:8000 ghs-api
+```
 
 ## 🤝 Contribution
 
 1. Fork le projet
-2. Créer une branche feature
-3. Commit les changements
-4. Push vers la branche
+2. Créer une branche feature (`git checkout -b feature/amazing-feature`)
+3. Commit les changements (`git commit -m 'Add amazing feature'`)
+4. Push vers la branche (`git push origin feature/amazing-feature`)
 5. Ouvrir une Pull Request
+
+## 📝 Changelog v2.0
+
+- ✅ Authentification JWT complète
+- ✅ Système de rôles et permissions
+- ✅ Validateurs métier avancés
+- ✅ Middlewares personnalisés
+- ✅ Tests unitaires avec pytest
+- ✅ Logging structuré
+- ✅ Configuration CORS avancée
+- ✅ Scripts d'initialisation et de test
+- ✅ Documentation complète
