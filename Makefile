@@ -8,9 +8,13 @@ FRONTEND_DIR = frontend
 
 # Couleurs pour les messages
 GREEN = \033[0;32m
+]
 YELLOW = \033[1;33m
+]
 RED = \033[0;31m
+]
 NC = \033[0m # No Color
+]
 
 .PHONY: help install dev build start stop clean logs test lint format
 
@@ -136,7 +140,7 @@ db-backup:
 
 db-restore:
 	@echo "$(GREEN)Restauration de la base de données...$(NC)"
-	@read -p "Nom du fichier de sauvegarde: " backup_file; \
+	@read -p "Nom du fichier de sauvegarde: \" backup_file; \
 	docker exec -i ghs_mysql mysql -u root -pRoot@MySQLAdmin12 ghs < $$backup_file
 
 # Monitoring
