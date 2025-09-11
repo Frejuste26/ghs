@@ -1,1 +1,0 @@
-"""Utilitaires pour l'application GHS."""
