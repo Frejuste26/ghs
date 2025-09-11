@@ -3,7 +3,7 @@
 import os
 import logging
 from contextlib import asynccontextmanager
-from typing import List, Optional
+from typing import List
 from datetime import timedelta
 
 from dotenv import load_dotenv
@@ -367,7 +367,7 @@ def create_account(
     account_data = account.model_dump()
     account_data["password"] = get_password_hash(account.password)
     
-    db_account = Account.model_validate(account)
+    db_account = Account.model_validate(account_data)
     session.add(db_account)
     session.commit()
     session.refresh(db_account)
