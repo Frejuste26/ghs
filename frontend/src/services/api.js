@@ -1,7 +1,6 @@
 import axios from 'axios';
-import toast from 'react-hot-toast';
+import { navigate } from './navigation';
 
-// Configuration de base d'Axios
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 const api = axios.create({
@@ -11,6 +10,9 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+// Évite les redirections multiples en cas de rafale de 401
+let isRedirectingToLogin = false;
 
 // Intercepteur pour ajouter le token d'authentification
 api.interceptors.request.use(
@@ -26,32 +28,18 @@ api.interceptors.request.use(
   }
 );
 
-// Intercepteur pour gérer les réponses et erreurs
+// Intercepteur pour gérer les erreurs d'authentification
 api.interceptors.response.use(
-  (response) => {
-    return response;
-  },
+  (response) => response,
   (error) => {
-    const { response } = error;
-    
-    if (response?.status === 401) {
-      // Token expiré ou invalide
+    if (error.response?.status === 401) {
       localStorage.removeItem('authToken');
       localStorage.removeItem('user');
-      window.location.href = '/login';
-      toast.error('Session expirée. Veuillez vous reconnecter.');
-    } else if (response?.status === 403) {
-      toast.error('Accès refusé. Permissions insuffisantes.');
-    } else if (response?.status === 404) {
-      toast.error('Ressource non trouvée.');
-    } else if (response?.status >= 500) {
-      toast.error('Erreur serveur. Veuillez réessayer plus tard.');
-    } else if (response?.data?.detail) {
-      toast.error(response.data.detail);
-    } else {
-      toast.error('Une erreur est survenue.');
+      if (!isRedirectingToLogin) {
+        isRedirectingToLogin = true;
+        navigate('/login', { replace: true });
+      }
     }
-    
     return Promise.reject(error);
   }
 );

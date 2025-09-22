@@ -1,36 +1,29 @@
-# Dockerfile pour le frontend React
-FROM node:18-alpine as build
+FROM node:18-alpine
 
-# Définir le répertoire de travail
+# Set working directory
 WORKDIR /app
 
-# Copier les fichiers de dépendances
+# Copy package files
 COPY package*.json ./
 
-# Installer les dépendances
+# Install dependencies
 RUN npm ci --only=production
 
-# Copier le code source
+# Copy source code
 COPY . .
 
-# Variables d'environnement pour la build
-ARG VITE_API_URL=http://localhost:8000
-ENV VITE_API_URL=$VITE_API_URL
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S nextjs -u 1001
+RUN chown -R nextjs:nodejs /app
+USER nextjs
 
-# Construire l'application
-RUN npm run build
+# Expose port
+EXPOSE 3000
 
-# Stage de production avec Nginx
-FROM nginx:alpine
+# Health check
+HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:3000 || exit 1
 
-# Copier la configuration Nginx personnalisée
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-# Copier les fichiers buildés depuis le stage précédent
-COPY --from=build /app/dist /usr/share/nginx/html
-
-# Exposer le port 80
-EXPOSE 80
-
-# Commande de démarrage
-CMD ["nginx", "-g", "daemon off;"]
+# Start the application
+CMD ["npm", "start"]
